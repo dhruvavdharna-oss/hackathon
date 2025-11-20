@@ -2,3 +2,55 @@ I need Below in the expenses category:- Department Employee No Grade of Employee
 
 
 https://copilot.microsoft.com/shares/mKCpKaZjrdVJEdqf7sfCq
+
+# pip install langchain langchain-openai httpx
+
+import httpx
+from langchain_openai import ChatOpenAI
+from langchain.agents import initialize_agent, Tool
+from langchain.agents import AgentType
+
+client = httpx.Client(verify=False)
+
+def test_model(model):
+    print(f"\n🔍 Testing LangChain → {model}")
+
+    try:
+        llm = ChatOpenAI(
+            base_url="https://genailab.tcs.in",
+            model="azure_ai/genailab-maas-DeepSeek-V3-0324",
+            api_key="sk-nbpzhqeCWDjNbdhruvBW5RssHWAdhruv",              # insert if required
+            http_client=client
+        )
+
+        tools = [
+            Tool(
+                name="Echo",
+                func=lambda x: x,
+                description="Echoes input."
+            )
+        ]
+
+        agent = initialize_agent(
+            tools=tools,
+            llm=llm,
+            agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
+            verbose=True
+        )
+
+        response = agent.run("Use Echo tool to repeat 'Test'.")
+        print("✅ SUCCESS →", response)
+
+    except Exception as e:
+        print("❌ FAILED →", e)
+
+
+models = [
+    "azure_ai/genailab-maas-DeepSeek-V3-0324",
+    "azure_ai/genailab-maas-Phi-4-reasoning",
+    "azure_al/genailab-maas-Llama-3.3-70B-Instruct"
+]
+
+if __name__ == "__main__":
+    for m in models:
+        test_model(m)
